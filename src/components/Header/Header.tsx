@@ -27,13 +27,12 @@ export function Header() {
         <span className={s.brand}>
           <span className={s.dot} aria-hidden="true" />
           {STORE.name}
-          <span className={s.tag}>{STORE.tagline}</span>
+          <span className={`lb ${s.tag}`}>{STORE.tagline}</span>
+        </span>
+        <span className={`display ${s.miniTitle}`} aria-hidden="true">
+          Build your <span className={s.red}>pizza.</span>
         </span>
         <button type="button" className={s.cart} onClick={() => openPanel('cart')} aria-label={`Abrir pedido: ${items.length} pizzas, ${readyCount} prontas, total ${formatBRL(total)}`}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M3 7h18l-2 12H5L3 7Z" />
-            <path d="M8 7a4 4 0 0 1 8 0" />
-          </svg>
           <span>Pedido</span>
           <span className={s.count}>{readyCount}</span>
           <span className={s.total}>{formatBRL(total)}</span>

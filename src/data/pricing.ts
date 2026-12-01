@@ -1,4 +1,5 @@
 import type { IngredientId, SauceId } from '../types/ingredient';
+import type { FulfillmentMode } from '../types/order';
 import type { CrustId, DoughId, SizeId } from '../types/pizza';
 
 /**
@@ -56,6 +57,12 @@ export const PRICES = {
    * Multiplicador do preço dos ingredientes por tamanho.
    * 1 = mesmo preço em qualquer tamanho. Ex.: grande: 1.25 cobra 25% a mais.
    */
+  /** Taxa por pedido conforme a modalidade. */
+  delivery: {
+    entrega: 6,
+    retirada: 0,
+  } satisfies Record<FulfillmentMode, number>,
+
   toppingSizeMultiplier: {
     broto: 1,
     pequena: 1,

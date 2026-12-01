@@ -15,13 +15,30 @@
 }
 
 .drawer {
-  width: min(440px, 100vw);
+  width: min(480px, 100vw);
   height: 100dvh;
   background: var(--bg);
   display: flex;
   flex-direction: column;
   box-shadow: -20px 0 50px -20px rgba(0, 0, 0, 0.4);
   animation: slideIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.overlayPage {
+  padding: 0;
+  background: var(--bg);
+  place-items: stretch;
+  animation: none;
+}
+
+/* Página inteira (checkout) */
+.page {
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  animation: fade 0.18s ease-out;
 }
 
 .modal {
@@ -37,10 +54,10 @@
 }
 
 .close {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   flex: none;
-  border-radius: 50%;
+  border-radius: var(--radius-md);
   border: 1px solid var(--line-strong);
   background: #fff;
   display: grid;
@@ -73,7 +90,21 @@
   }
 }
 
+/* Celular: gaveta vira folha que sobe de baixo (design 1q). */
 @media (max-width: 640px) {
+  .overlayDrawer {
+    place-items: end stretch;
+  }
+
+  .drawer {
+    width: 100%;
+    height: auto;
+    max-height: 88dvh;
+    border-radius: 18px 18px 0 0;
+    box-shadow: var(--shadow-sheet);
+    animation: rise 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
   .overlay {
     padding: 0;
     place-items: end stretch;

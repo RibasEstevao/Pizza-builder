@@ -2,6 +2,7 @@ import { PRICES } from '../data/pricing';
 import { ingredientById, INGREDIENTS } from '../data/ingredients';
 import type { IngredientId } from '../types/ingredient';
 import type { PizzaConfig } from '../types/pizza';
+import type { FulfillmentMode } from '../types/order';
 
 export interface ToppingLine {
   ingredientId: IngredientId;
@@ -12,6 +13,7 @@ export interface ToppingLine {
 }
 
 export interface PriceBreakdown {
+  /** Preço-base do tamanho. */
   base: number;
   dough: number;
   crust: number;
@@ -50,3 +52,14 @@ export function pricePizza(pizza: Pick<PizzaConfig, 'sizeId' | 'doughId' | 'crus
 }
 
 export const orderTotal = (pizzas: PizzaConfig[]) => round2(pizzas.reduce((s, p) => s + pricePizza(p).total, 0));
+
+/** "Base" do resumo: tudo da pizza menos os ingredientes (tamanho + massa + borda + molho). */
+export const baseWithOptions = (p: PriceBreakdown) => round2(p.total - p.toppingsTotal);
+
+export const deliveryFee = (mode: FulfillmentMode) => PRICES.delivery[mode];
+
+export function orderSummary(pizzas: PizzaConfig[], mode: FulfillmentMode) {
+  const subtotal = orderTotal(pizzas);
+  const delivery = pizzas.length ? deliveryFee(mode) : 0;
+  return { subtotal, delivery, total: round2(subtotal + delivery) };
+}

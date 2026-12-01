@@ -1,8 +1,7 @@
 import { memo, useEffect, useState } from 'react';
 import { crustById, doughById, sizeById } from '../../data/sizes';
-import { sauceById } from '../../data/sauces';
-import { renderPizzaSnapshot } from '../../engine/pizzaComposer';
 import { useCart } from '../../hooks/useCart';
+import { usePizzaSnapshot } from '../../hooks/usePizzaSnapshot';
 import { useBuilder } from '../../store/builderStore';
 import { useUi } from '../../store/uiStore';
 import type { PizzaConfig } from '../../types/pizza';
@@ -16,62 +15,56 @@ export function CartDrawer() {
   const openPanel = useUi((u) => u.openPanel);
   const { items, readyCount, pendingCount, total } = useCart();
   const close = () => openPanel('none');
+  const pending = items.filter((i) => !i.ready);
 
   return (
     <Dialog open={open} onClose={close} labelledBy="cart-title" variant="drawer">
       <div className={s.head}>
         <div>
-          <span className={`mono ${s.kicker}`}>Seu pedido</span>
           <h2 id="cart-title" className={`display ${s.title}`}>
-            Carrinho
+            Seu pedido
           </h2>
+          <span className="lb">
+            {items.length} {items.length === 1 ? 'pizza' : 'pizzas'}
+          </span>
         </div>
         <CloseButton onClick={close} />
       </div>
-      <ul className={s.list}>
-        {items.map(({ pizza, index, price, ready }) => (
-          <CartItem key={pizza.id} pizza={pizza} index={index} price={price} ready={ready} onNavigate={close} />
-        ))}
-      </ul>
-      <div className={s.footer}>
+      <div className={s.body}>
+        <ul className={s.list}>
+          {items.map(({ pizza, index, price, ready }) => (
+            <CartItem key={pizza.id} pizza={pizza} index={index} price={price} ready={ready} onNavigate={close} />
+          ))}
+        </ul>
         {pendingCount > 0 && (
-          <p className={s.note}>
-            {pendingCount === 1 ? '1 pizza ainda está' : `${pendingCount} pizzas ainda estão`} em montagem e não {pendingCount === 1 ? 'entra' : 'entram'} no pedido. Toque em <strong>Finalizar pizza</strong> para incluir.
+          <p className="note">
+            {pendingCount === 1 ? `A Pizza ${pending[0].index + 1} ainda está` : `${pendingCount} pizzas ainda estão`} em montagem. Termine e asse antes de fechar o pedido.
           </p>
         )}
+      </div>
+      <div className={s.footer}>
         <div className={s.total}>
-          <span>
-            Total · {readyCount} {readyCount === 1 ? 'pizza' : 'pizzas'}
-          </span>
-          <strong>{formatBRL(total)}</strong>
+          <b>Total{readyCount !== items.length && readyCount > 0 ? ` · ${readyCount} prontas` : ''}</b>
+          <strong className="display">{formatBRL(total)}</strong>
         </div>
-        <button type="button" className="btn btn-primary btn-block" disabled={readyCount === 0} onClick={() => openPanel('checkout')}>
-          Finalizar pedido
+        <button type="button" className="btn btn-primary btn-split btn-block" disabled={readyCount === 0} onClick={() => openPanel('checkout')}>
+          <span>Finalizar pedido</span>
+          <span aria-hidden="true">→</span>
         </button>
         <button
           type="button"
-          className="btn btn-outline btn-block"
+          className="btn btn-ghost btn-block"
           onClick={() => {
             const r = useBuilder.getState().addPizza();
             useUi.getState().showToast(r.ok ? 'Nova pizza na mesa. Escolha o molho!' : r.reason, r.ok ? 'info' : 'warn');
             if (r.ok) close();
           }}
         >
-          + Montar outra pizza
+          + Adicionar outra pizza
         </button>
       </div>
     </Dialog>
   );
-}
-
-function useSnapshot(pizza: PizzaConfig) {
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    // Gera a miniatura depois de abrir a gaveta, para a animação não engasgar.
-    const t = window.setTimeout(() => setSrc(renderPizzaSnapshot(pizza, 144)), 30);
-    return () => window.clearTimeout(t);
-  }, [pizza]);
-  return src;
 }
 
 const CartItem = memo(function CartItem({
@@ -87,7 +80,7 @@ const CartItem = memo(function CartItem({
   ready: boolean;
   onNavigate: () => void;
 }) {
-  const snapshot = useSnapshot(pizza);
+  const snapshot = usePizzaSnapshot(pizza);
   const [confirming, setConfirming] = useState(false);
   const size = sizeById(pizza.sizeId)!;
   const st = useBuilder.getState;
@@ -106,40 +99,31 @@ const CartItem = memo(function CartItem({
 
   return (
     <li className={s.item}>
-      <div className={s.thumb}>{snapshot ? <img src={snapshot} alt="" width={72} height={72} /> : <span className={s.thumbPh} />}</div>
-      <div className={s.body}>
+      <div className={s.thumb}>{snapshot ? <img src={snapshot} alt="" width={64} height={64} /> : <span className={s.thumbPh} />}</div>
+      <div className={s.info}>
         <div className={s.row}>
-          <h3 className={s.name}>
-            Pizza {index + 1} <span>· {size.name} ({size.diameterCm} cm)</span>
-          </h3>
-          <strong className={s.price}>{formatBRL(price.total)}</strong>
+          <h3 className={s.name}>Pizza {index + 1}</h3>
+          <span className={`stt ${ready ? 'stt-ok' : ''}`}>{ready ? 'Pronta' : 'Em montagem'}</span>
         </div>
         <p className={s.meta}>
-          Massa {doughById(pizza.doughId)?.name.toLowerCase()} · Borda {crustById(pizza.crustId)?.name.toLowerCase()} · {sauceById(pizza.sauceId)?.name ?? 'Sem molho'}
+          {size.name} {size.diameterCm} cm · {doughById(pizza.doughId)?.name} · Borda {crustById(pizza.crustId)?.name.replace('Recheada com ', '').toLowerCase()}
         </p>
-        <p className={s.meta}>
-          {price.toppings.length ? price.toppings.map((t) => `${t.name} ×${t.portions}`).join(', ') : 'Sem ingredientes extras'}
-        </p>
-        {(price.crust > 0 || price.dough > 0 || price.sauce > 0) && (
-          <p className={s.extras}>
-            Adicionais: {[price.dough > 0 && `massa ${formatBRL(price.dough)}`, price.crust > 0 && `borda ${formatBRL(price.crust)}`, price.sauce > 0 && `molho ${formatBRL(price.sauce)}`].filter(Boolean).join(' · ')}
-          </p>
-        )}
+        <p className={s.meta2}>{price.toppings.length ? price.toppings.map((t) => `${t.name}${t.portions > 1 ? ` ×${t.portions}` : ''}`).join(', ') : 'Sem ingredientes extras'}</p>
         <div className={s.actions}>
-          <span className={`${s.status} ${ready ? s.ready : ''}`}>{ready ? 'Pronta' : 'Em montagem'}</span>
-          <button type="button" className={s.link} onClick={edit}>
+          <strong className={`mono ${s.price}`}>{formatBRL(price.total)}</strong>
+          <button type="button" className={`btn ${s.small}`} onClick={edit}>
             Editar
           </button>
           <button
             type="button"
-            className={`${s.link} ${s.danger}`}
+            className={`btn ${s.small} ${s.danger}`}
             onClick={() => {
               if (!confirming) return setConfirming(true);
               st().removePizza(pizza.id);
               useUi.getState().showToast(`Pizza ${index + 1} removida do pedido.`);
             }}
           >
-            {confirming ? 'Confirmar remoção' : 'Remover'}
+            {confirming ? 'Confirmar' : 'Remover'}
           </button>
         </div>
       </div>

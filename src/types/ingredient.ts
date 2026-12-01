@@ -43,5 +43,7 @@ export type SauceId = 'tomate' | 'pesto' | 'branco' | 'picante';
 export interface Sauce {
   id: SauceId;
   name: string;
+  /** Nome curto (pílulas do celular). */
+  shortName: string;
   description: string;
 }

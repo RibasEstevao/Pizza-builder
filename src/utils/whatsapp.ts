@@ -4,7 +4,7 @@ import { STORE } from '../data/store';
 import type { PizzaConfig } from '../types/pizza';
 import type { CustomerInfo, PaymentMethod } from '../types/order';
 import { formatBRL } from './format';
-import { pricePizza } from './pricing';
+import { orderSummary, pricePizza } from './pricing';
 
 export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   pix: 'Pix (pagamento simulado — protótipo)',
@@ -39,10 +39,8 @@ export function buildOrderMessage({ orderNumber, customer, pizzas, payment }: Or
   }
   lines.push('');
 
-  let total = 0;
   pizzas.forEach((pizza, i) => {
     const price = pricePizza(pizza);
-    total += price.total;
     const size = sizeById(pizza.sizeId);
     lines.push(`*Pizza ${i + 1}* — ${size?.name} (${size?.diameterCm} cm)`);
     lines.push(`• Massa: ${doughById(pizza.doughId)?.name}`);
@@ -58,7 +56,10 @@ export function buildOrderMessage({ orderNumber, customer, pizzas, payment }: Or
     lines.push('');
   });
 
-  lines.push(`*Total do pedido: ${formatBRL(total)}*`);
+  const sum = orderSummary(pizzas, customer.mode);
+  lines.push(`Subtotal: ${formatBRL(sum.subtotal)}`);
+  lines.push(`${isPickup ? 'Retirada' : 'Entrega'}: ${sum.delivery ? formatBRL(sum.delivery) : 'grátis'}`);
+  lines.push(`*Total do pedido: ${formatBRL(sum.total)}*`);
   lines.push(`*Pagamento:* ${PAYMENT_LABEL[payment]}`);
   if (customer.notes.trim()) lines.push(`*Observações:* ${customer.notes.trim()}`);
   lines.push('');
@@ -70,9 +71,7 @@ export function buildWhatsAppUrl(message: string, phone: string = STORE.whatsapp
   return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
 }
 
-export function generateOrderNumber(date = new Date()): string {
-  const mm = String(date.getMonth() + 1).padStart(2, '0');
-  const dd = String(date.getDate()).padStart(2, '0');
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `FC-${dd}${mm}-${rand}`;
+/** Número curto e fácil de ditar por telefone, ex.: FD-2048. */
+export function generateOrderNumber(): string {
+  return `FD-${Math.floor(1000 + Math.random() * 9000)}`;
 }

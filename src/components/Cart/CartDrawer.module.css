@@ -2,68 +2,64 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 20px 20px 14px;
-  border-bottom: 1px solid var(--line);
-  background: #fff;
-}
-
-.kicker {
-  font-size: 11px;
-  color: var(--red);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+  padding: 20px 24px 14px;
 }
 
 .title {
-  margin: 2px 0 0;
+  margin: 0;
   font-size: 34px;
+  line-height: 1;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2px 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .list {
-  flex: 1;
-  overflow-y: auto;
   list-style: none;
   margin: 0;
-  padding: 14px;
+  padding: 0;
   display: grid;
-  align-content: start;
-  gap: 10px;
+  gap: 12px;
 }
 
 .item {
   display: flex;
-  gap: 12px;
-  padding: 12px;
+  gap: 16px;
+  padding: 14px;
   background: #fff;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
 }
 
 .thumb {
   flex: none;
-  width: 72px;
-  height: 72px;
-  border-radius: 10px;
-  background: #c99d6c;
+  width: 68px;
+  height: 68px;
   display: grid;
   place-items: center;
-  overflow: hidden;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
 .thumb img {
-  width: 64px;
-  height: 64px;
+  width: 68px;
+  height: 68px;
+  filter: drop-shadow(0 4px 6px rgba(50, 25, 5, 0.35));
 }
 
 .thumbPh {
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background: #e8c48e;
 }
 
-.body {
+.info {
   flex: 1;
   min-width: 0;
 }
@@ -72,7 +68,7 @@
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  align-items: baseline;
+  align-items: center;
 }
 
 .name {
@@ -80,103 +76,90 @@
   font-size: 15px;
 }
 
-.name span {
-  font-weight: 500;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.price {
-  font-family: var(--font-mono);
-  font-size: 14px;
-  white-space: nowrap;
-}
-
 .meta {
-  margin: 3px 0 0;
-  font-size: 12.5px;
+  margin: 4px 0 0;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
-.extras {
-  margin: 3px 0 0;
-  font-size: 11.5px;
+.meta2 {
+  margin: 2px 0 0;
+  font-size: 12.5px;
   color: var(--muted);
-  font-family: var(--font-mono);
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 8px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.status {
+.price {
   margin-right: auto;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #fff4dc;
-  color: #8a5a00;
+  font-size: 15px;
+  font-weight: 500;
 }
 
-.ready {
-  background: #e8f6ee;
-  color: var(--green);
-}
-
-.link {
-  border: 0;
-  background: none;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px;
+.small {
   min-height: 36px;
-  color: var(--ink-2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--line-strong);
-}
-
-.link:hover {
-  color: var(--ink);
+  padding: 0 14px;
+  font-size: 13.5px;
 }
 
 .danger {
-  color: var(--red);
+  color: var(--red-dark);
 }
 
 .footer {
-  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
+  padding: 16px 24px calc(14px + env(safe-area-inset-bottom));
   background: #fff;
+  border-top: 1px solid var(--line);
   display: grid;
-  gap: 8px;
-}
-
-.note {
-  margin: 0;
-  font-size: 12.5px;
-  color: #8a5a00;
-  background: #fff8e8;
-  border: 1px solid #f3e0b5;
-  border-radius: 8px;
-  padding: 8px 10px;
+  gap: 10px;
 }
 
 .total {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-weight: 600;
+}
+
+.total b {
+  font-size: 14px;
 }
 
 .total strong {
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 30px;
+  font-size: 40px;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .head {
+    padding: 18px 18px 12px;
+  }
+
+  .body {
+    padding: 2px 18px 14px;
+  }
+
+  .footer {
+    padding: 14px 18px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .item {
+    gap: 12px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .small {
+    padding: 0 12px;
+  }
+
+  .price {
+    font-size: 14px;
+  }
 }

@@ -26,7 +26,7 @@ export function ToppingsPanel() {
         <h2 id="toppings-title" className={`display ${p.sectionTitle}`}>
           Toppings
         </h2>
-        <span className={p.sectionNote}>Arraste ou toque</span>
+        <span className="lb">Arraste ou toque</span>
       </div>
       <div className={s.filters} role="tablist" aria-label="Categorias de ingredientes">
         {[{ id: 'todos' as const, name: 'Todos' }, ...INGREDIENT_CATEGORIES].map((c) => (
@@ -77,22 +77,20 @@ const ToppingCard = memo(function ToppingCard({ ing, count, price }: { ing: Ingr
         aria-label={`Adicionar ${ing.name}, ${formatBRL(price)} a porção${count ? `, ${count} na pizza` : ''}`}
         aria-disabled={full}
       >
-        {count === 0 && (
-          <span className={s.grip} aria-hidden="true">
-            <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
-              <circle cx="2" cy="2" r="1.1" />
-              <circle cx="6" cy="2" r="1.1" />
-              <circle cx="2" cy="6" r="1.1" />
-              <circle cx="6" cy="6" r="1.1" />
-              <circle cx="2" cy="10" r="1.1" />
-              <circle cx="6" cy="10" r="1.1" />
-            </svg>
-          </span>
-        )}
+        <span className={s.grip} aria-hidden="true">
+          <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
+            <circle cx="2" cy="2" r="1.1" />
+            <circle cx="6" cy="2" r="1.1" />
+            <circle cx="2" cy="6" r="1.1" />
+            <circle cx="6" cy="6" r="1.1" />
+            <circle cx="2" cy="10" r="1.1" />
+            <circle cx="6" cy="10" r="1.1" />
+          </svg>
+        </span>
         {count > 0 && <span className={s.badge} aria-hidden="true">×{count}</span>}
         <img className={s.thumb} src={thumb} alt="" width={44} height={44} draggable={false} />
         <span className={s.name}>{ing.name}</span>
-        <span className={s.price}>+ {formatBRL(price)}</span>
+        <span className={s.price}>+ {formatBRL(price).replace('R$ ', '')}</span>
       </button>
       {count > 0 && (
         <button
@@ -103,7 +101,7 @@ const ToppingCard = memo(function ToppingCard({ ing, count, price }: { ing: Ingr
           aria-label={`Tirar uma porção de ${ing.name} (${count} na pizza)`}
           title="Tirar uma porção"
         >
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.6" aria-hidden="true">
             <path d="M5 12h14" />
           </svg>
         </button>

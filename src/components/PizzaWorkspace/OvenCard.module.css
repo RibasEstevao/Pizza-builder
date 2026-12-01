@@ -1,0 +1,50 @@
+.card {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .card {
+    display: block;
+    margin: 0 12px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-panel);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.text {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.track {
+  height: 6px;
+  border-radius: 99px;
+  background: #e7e4df;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--red);
+  transform-origin: left;
+  animation: grow 3.1s linear forwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}

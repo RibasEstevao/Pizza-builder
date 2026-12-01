@@ -24,9 +24,9 @@
 
 .builder {
   display: grid;
-  grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) minmax(260px, 310px);
+  grid-template-columns: 290px minmax(0, 1fr) 310px;
   grid-template-rows: minmax(0, 1fr);
-  gap: clamp(12px, 1.4vw, 20px);
+  gap: 20px;
   height: calc(100dvh - var(--header-h, 132px) - var(--gutter));
   min-height: 600px;
 }
@@ -42,14 +42,12 @@
 .left {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 20px 18px;
+  padding: 18px;
   scrollbar-width: thin;
 }
 
 .divider {
-  height: 1px;
-  background: var(--line);
-  margin: 18px 0;
+  height: 20px;
 }
 
 .center {
@@ -73,7 +71,7 @@
   }
 
   .builder {
-    --stage-h: min(46svh, 108vw);
+    --stage-h: min(44svh, 92vw);
     display: flex;
     flex-direction: column;
     height: auto;
@@ -88,6 +86,13 @@
     z-index: 5;
     height: var(--stage-h);
     min-height: 280px;
+  }
+
+  /* No forno: só o cartão de progresso. Pronta: só o resumo compacto. */
+  .isBaking .left,
+  .isBaking .right,
+  .isBaked .left {
+    display: none;
   }
 
   .left,

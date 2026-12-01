@@ -28,5 +28,7 @@ export interface OrderRecord {
   /** Sempre true neste protótipo: nenhuma cobrança real acontece. */
   paymentSimulated: true;
   pizzaIds: string[];
+  subtotal: number;
+  delivery: number;
   total: number;
 }

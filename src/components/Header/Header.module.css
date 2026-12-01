@@ -1,5 +1,5 @@
 .header {
-  padding: 14px 0 clamp(12px, 1.6vw, 20px);
+  padding: 16px 0 0;
 }
 
 .brandRow {
@@ -7,16 +7,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 10px;
+  height: 44px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.01em;
+  font-size: 16px;
+  letter-spacing: -0.01em;
 }
 
 .dot {
@@ -24,27 +24,25 @@
   height: 10px;
   border-radius: 50%;
   background: var(--red);
-  box-shadow: 0 0 0 3px var(--red-soft);
 }
 
 .tag {
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 11px;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding-left: 8px;
+  padding-left: 12px;
   border-left: 1px solid var(--line-strong);
+  line-height: 16px;
+}
+
+.miniTitle {
+  display: none;
 }
 
 .cart {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 6px 0 14px;
-  border-radius: 999px;
+  gap: 10px;
+  height: 44px;
+  padding: 0 6px 0 16px;
+  border-radius: 99px;
   border: 1px solid var(--line-strong);
   background: #fff;
   font-weight: 600;
@@ -62,18 +60,18 @@
   border-radius: 11px;
   background: var(--red);
   color: #fff;
-  font-size: 12px;
-  display: inline-grid;
-  place-items: center;
+  font: 600 12px/22px var(--font-mono);
+  text-align: center;
   padding: 0 6px;
 }
 
 .total {
   font-family: var(--font-mono);
+  font-weight: 500;
   font-size: 13px;
   background: var(--soft);
-  border-radius: 999px;
-  padding: 5px 10px;
+  border-radius: 99px;
+  padding: 6px 12px;
 }
 
 .titleRow {
@@ -81,14 +79,16 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: clamp(10px, 1.4vw, 16px);
+  border-bottom: 1px solid #e1ded8;
+  padding-bottom: 6px;
+  margin-bottom: 26px;
 }
 
 .title {
-  margin: 0;
-  font-size: clamp(44px, 7.2vw, 104px);
-  letter-spacing: -0.005em;
+  margin: 0 0 0 -2px;
+  font-size: clamp(56px, 7.8vw, 112px);
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .red {
@@ -96,35 +96,41 @@
 }
 
 .lede {
-  margin: 0;
+  margin: 0 0 18px;
   max-width: 260px;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.45;
   text-align: right;
+  text-wrap: pretty;
 }
 
+/* Celular: cabeçalho de uma linha (marca + título pequeno). */
 @media (max-width: 860px) {
   .header {
-    padding: 10px 12px 10px;
+    padding: 0 16px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
   }
 
-  .tag {
-    display: none;
+  .brandRow {
+    height: 38px;
   }
 
+  .brand {
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  .tag,
+  .cart,
   .titleRow {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-  }
-
-  .lede {
-    text-align: left;
-    max-width: none;
-    font-size: 13px;
-  }
-
-  .total {
     display: none;
+  }
+
+  .miniTitle {
+    display: block;
+    font-size: 20px;
+    line-height: 1;
   }
 }

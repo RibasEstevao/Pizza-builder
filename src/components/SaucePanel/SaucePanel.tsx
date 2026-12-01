@@ -18,7 +18,7 @@ export function SaucePanel() {
         <h2 id="sauce-title" className={`display ${p.sectionTitle}`}>
           Sauce
         </h2>
-        <span className={p.sectionNote}>Escolha 1</span>
+        <span className="lb">Escolha 1</span>
       </div>
       <ul className={s.list}>
         {SAUCES.map((sauce) => (
@@ -45,10 +45,14 @@ const SauceCard = memo(function SauceCard({ sauce, selected }: { sauce: Sauce; s
       onMouseLeave={() => setHint(null)}
       title={sauce.description}
     >
-      <img className={s.thumb} src={thumb} alt="" width={34} height={34} />
+      <img className={s.thumb} src={thumb} alt="" width={30} height={30} />
       <span className={s.text}>
         <span className={s.name}>{sauce.name}</span>
         <span className={s.price}>{price > 0 ? `+ ${formatBRL(price)}` : 'Incluso'}</span>
+      </span>
+      <span className={s.short} aria-hidden="true">
+        {sauce.shortName}
+        {!selected && price > 0 && <small> +{price}</small>}
       </span>
       <span className={s.icon} aria-hidden="true">
         {selected ? (

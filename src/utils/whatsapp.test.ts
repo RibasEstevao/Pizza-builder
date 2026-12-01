@@ -15,7 +15,7 @@ const customer: CustomerInfo = {
 describe('mensagem do WhatsApp', () => {
   it('contém todos os dados do pedido', () => {
     const msg = buildOrderMessage({ orderNumber: 'FC-0112-1234', customer, pizzas: [pizza], payment: 'pix' });
-    for (const part of ['Ana Souza', '(47) 99999-0000', 'FC-0112-1234', 'Entrega', 'Rua das Flores, 120', 'Centro — Blumenau/SC', 'Média', 'Fina', 'catupiry', 'Tomate tradicional', 'Pepperoni ×2', 'Mussarela ×1', 'R$ 44,00', 'Pix', 'simulado', 'Sem cebola']) {
+    for (const part of ['Ana Souza', '(47) 99999-0000', 'FC-0112-1234', 'Entrega', 'Rua das Flores, 120', 'Centro — Blumenau/SC', 'Média', 'Fina', 'catupiry', 'Tomate tradicional', 'Pepperoni ×2', 'Mussarela ×1', 'R$ 44,00', 'Entrega: R$ 6,00', 'Total do pedido: R$ 50,00', 'Pix', 'simulado', 'Sem cebola']) {
       expect(msg).toContain(part);
     }
   });
@@ -23,6 +23,7 @@ describe('mensagem do WhatsApp', () => {
   it('omite endereço na retirada', () => {
     const msg = buildOrderMessage({ orderNumber: 'X', customer: { ...customer, mode: 'retirada' }, pizzas: [pizza], payment: 'na-entrega' });
     expect(msg).toContain('Retirada');
+    expect(msg).toContain('Total do pedido: R$ 44,00');
     expect(msg).not.toContain('Rua das Flores');
   });
 

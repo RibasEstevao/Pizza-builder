@@ -3,7 +3,6 @@ import { ingredientById } from '../../data/ingredients';
 import { sizeById } from '../../data/sizes';
 import { STORE } from '../../data/store';
 import { usingPlaceholders } from '../../engine/assets/manifest';
-import { getKraftUrl, getSteelTableUrl } from '../../engine/procedural/sceneTextures';
 import { useActivePizza } from '../../hooks/usePizzaBuilder';
 import { useBuilder } from '../../store/builderStore';
 import { useUi } from '../../store/uiStore';
@@ -11,26 +10,7 @@ import { PizzaCanvas } from '../PizzaCanvas/PizzaCanvas';
 import { PizzaTabs } from '../PizzaTabs/PizzaTabs';
 import s from './PizzaWorkspace.module.css';
 
-const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Texturas geradas após a primeira pintura, para não atrasar o carregamento. */
-function useSceneTextures() {
-  const [urls, setUrls] = useState<{ table?: string; kraft?: string }>({});
-  useEffect(() => {
-    let alive = true;
-    const run = () => {
-      void getKraftUrl().then((kraft) => alive && setUrls((u) => ({ ...u, kraft })));
-      void getSteelTableUrl().then((table) => alive && setUrls((u) => ({ ...u, table })));
-    };
-    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
-    if (w.requestIdleCallback) w.requestIdleCallback(run, { timeout: 600 });
-    else window.setTimeout(run, 50);
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return urls;
-}
+export const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Orquestra a animação de forno: fecha a caixa, assa, abre com a pizza pronta. */
 function useBakeSequence() {
@@ -47,8 +27,8 @@ function useBakeSequence() {
         setPhase('baking');
       }, fast ? 50 : 650);
     } else if (phase === 'baking') {
-      showToast('Saindo do forno…');
-      t = window.setTimeout(() => setPhase('opening'), fast ? 50 : 1500);
+      showToast('Assando a 450 °C…');
+      t = window.setTimeout(() => setPhase('opening'), fast ? 50 : 1800);
     } else if (phase === 'opening') {
       t = window.setTimeout(() => {
         setPhase('idle');
@@ -85,7 +65,6 @@ function useStatusMessage() {
 
 export function PizzaWorkspace({ className = '' }: { className?: string }) {
   const { pizza } = useActivePizza();
-  const textures = useSceneTextures();
   const phase = useBakeSequence();
   const overPizza = useUi((u) => u.overPizza);
   const dragging = useUi((u) => u.dragging);
@@ -100,19 +79,15 @@ export function PizzaWorkspace({ className = '' }: { className?: string }) {
     <section
       className={`${s.ws} ${className}`}
       aria-label="Mesa de preparo"
-      style={textures.table ? { backgroundImage: `url(${textures.table})` } : undefined}
     >
       <div className={s.top}>
-        <span className={s.label}>
-          <span className={s.star} aria-hidden="true">✦</span> Prep table
-        </span>
+        <span className={`display ${s.label}`}>Prep table</span>
         <PizzaTabs />
       </div>
 
       <div className={s.stage}>
         <div
           className={`${s.box} ${closed ? s.closed : ''} ${phase === 'baking' ? s.bakingNow : ''}`}
-          style={textures.kraft ? ({ '--kraft': `url(${textures.kraft})` } as React.CSSProperties) : undefined}
           data-phase={phase}
         >
           <div className={s.flap} aria-hidden="true" />
@@ -131,12 +106,14 @@ export function PizzaWorkspace({ className = '' }: { className?: string }) {
             </div>
           </div>
           <div className={s.lid} aria-hidden="true">
-            <span className={s.checker} />
-            <span className={s.lidBrand}>
-              <span className={s.lidStar}>✦</span>
-              {STORE.name}
+            <span className={s.seam} />
+            <span className={s.plate}>
+              <span className={s.plateName}>
+                <span className={s.plateDot} />
+                <span className="display">{STORE.name}</span>
+              </span>
+              <span className={`lb ${s.plateSub}`}>{STORE.tagline} · Assando</span>
             </span>
-            <span className={`${s.checker} ${s.checkerBottom}`} />
           </div>
         </div>
       </div>

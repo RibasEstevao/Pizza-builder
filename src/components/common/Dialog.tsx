@@ -5,7 +5,7 @@ interface Props {
   open: boolean;
   onClose: () => void;
   labelledBy: string;
-  variant?: 'drawer' | 'modal';
+  variant?: 'drawer' | 'modal' | 'page';
   children: ReactNode;
 }
 
@@ -53,8 +53,11 @@ export function Dialog({ open, onClose, labelledBy, variant = 'modal', children 
 
   if (!open) return null;
   return (
-    <div className={`${s.overlay} ${variant === 'drawer' ? s.overlayDrawer : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} className={variant === 'drawer' ? s.drawer : s.modal} role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
+    <div
+      className={`${s.overlay} ${variant === 'drawer' ? s.overlayDrawer : ''} ${variant === 'page' ? s.overlayPage : ''}`}
+      onMouseDown={(e) => variant !== 'page' && e.target === e.currentTarget && onClose()}
+    >
+      <div ref={ref} className={s[variant]} role="dialog" aria-modal="true" aria-labelledby={labelledBy}>
         {children}
       </div>
     </div>
