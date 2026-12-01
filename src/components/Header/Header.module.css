@@ -1,0 +1,130 @@
+.header {
+  padding: 14px 0 clamp(12px, 1.6vw, 20px);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 0 3px var(--red-soft);
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-left: 8px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.cart {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  transition: border-color 0.15s;
+}
+
+.cart:hover {
+  border-color: var(--ink);
+}
+
+.count {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--red);
+  color: #fff;
+  font-size: 12px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 6px;
+}
+
+.total {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--soft);
+  border-radius: 999px;
+  padding: 5px 10px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: clamp(10px, 1.4vw, 16px);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(44px, 7.2vw, 104px);
+  letter-spacing: -0.005em;
+}
+
+.red {
+  color: var(--red);
+}
+
+.lede {
+  margin: 0;
+  max-width: 260px;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: right;
+}
+
+@media (max-width: 860px) {
+  .header {
+    padding: 10px 12px 10px;
+  }
+
+  .tag {
+    display: none;
+  }
+
+  .titleRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .lede {
+    text-align: left;
+    max-width: none;
+    font-size: 13px;
+  }
+
+  .total {
+    display: none;
+  }
+}

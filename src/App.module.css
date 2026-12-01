@@ -1,0 +1,109 @@
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--gutter) var(--gutter);
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--ink);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 6px;
+  z-index: 100;
+}
+
+.skip:focus {
+  left: 8px;
+}
+
+.builder {
+  display: grid;
+  grid-template-columns: minmax(240px, 290px) minmax(0, 1fr) minmax(260px, 310px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(12px, 1.4vw, 20px);
+  height: calc(100dvh - var(--header-h, 132px) - var(--gutter));
+  min-height: 600px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+  min-height: 0;
+}
+
+.left {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px 18px;
+  scrollbar-width: thin;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 18px 0;
+}
+
+.center {
+  min-height: 0;
+}
+
+.right {
+  min-height: 0;
+}
+
+@media (max-width: 1100px) {
+  .builder {
+    grid-template-columns: 236px minmax(0, 1fr) 260px;
+  }
+}
+
+/* Tablet/celular: a pizza fica em destaque no topo, ingredientes e resumo abaixo. */
+@media (max-width: 860px) {
+  .app {
+    padding: 0 0 calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .builder {
+    --stage-h: min(46svh, 108vw);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .builder .center {
+    order: -1;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: var(--stage-h);
+    min-height: 280px;
+  }
+
+  .left,
+  .right {
+    margin: 0 12px;
+    overflow: visible;
+  }
+
+  /* Ao focar/rolar até um item, ele não fica escondido atrás da pizza fixa nem da barra inferior. */
+  .left :is(button, select, input),
+  .right :is(button, select, input) {
+    scroll-margin-top: calc(var(--stage-h) + 16px);
+    scroll-margin-bottom: 100px;
+  }
+
+  .left {
+    padding: 16px 14px;
+  }
+}

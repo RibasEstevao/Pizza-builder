@@ -1,0 +1,341 @@
+.ws {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius);
+  overflow: hidden;
+  /* Cor de base enquanto a textura de aço é gerada. */
+  background-color: #565b61;
+  background-image: radial-gradient(120% 90% at 20% 10%, #6d7278 0%, #4b5056 60%, #3d4147 100%);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25), inset 0 0 80px rgba(0, 0, 0, 0.35), var(--shadow-panel);
+  isolation: isolate;
+}
+
+.top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 0 18px;
+}
+
+.label {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  color: #fff;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.star {
+  font-size: 11px;
+  vertical-align: 3px;
+  margin-right: 4px;
+  opacity: 0.8;
+}
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- Caixa de pizza ---------- */
+.box {
+  --s: min(76cqw, 78cqh);
+  --kraft: none;
+  position: relative;
+  width: var(--s);
+  aspect-ratio: 1;
+  margin-top: calc(var(--s) * 0.13);
+  margin-bottom: calc(var(--s) * 0.02);
+  perspective: 1400px;
+}
+
+.tray,
+.flap,
+.lid {
+  background-color: #c99d6c;
+  background-image: var(--kraft);
+  background-size: 256px 256px;
+}
+
+.tray {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px rgba(70, 40, 10, 0.35),
+    0 2px 0 rgba(255, 230, 190, 0.25) inset,
+    18px 26px 40px -12px rgba(0, 0, 0, 0.55),
+    4px 8px 14px rgba(0, 0, 0, 0.3);
+}
+
+.wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.wallTop {
+  clip-path: polygon(0 0, 100% 0, 94.5% 5.5%, 5.5% 5.5%);
+  background: linear-gradient(180deg, rgba(255, 236, 200, 0.18), rgba(60, 30, 5, 0.16));
+}
+
+.wallBottom {
+  clip-path: polygon(5.5% 94.5%, 94.5% 94.5%, 100% 100%, 0 100%);
+  background: linear-gradient(0deg, rgba(60, 30, 5, 0.12), rgba(255, 236, 200, 0.22));
+}
+
+.wallLeft {
+  clip-path: polygon(0 0, 5.5% 5.5%, 5.5% 94.5%, 0 100%);
+  background: linear-gradient(90deg, rgba(255, 236, 200, 0.1), rgba(255, 236, 200, 0.26));
+}
+
+.wallRight {
+  clip-path: polygon(94.5% 5.5%, 100% 0, 100% 100%, 94.5% 94.5%);
+  background: linear-gradient(270deg, rgba(50, 25, 5, 0.12), rgba(50, 25, 5, 0.26));
+}
+
+.floor {
+  position: absolute;
+  inset: 5.5%;
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 55, 20, 0.28),
+    inset 7px 9px 16px rgba(80, 45, 12, 0.3),
+    inset -2px -2px 6px rgba(255, 230, 190, 0.12);
+  background: rgba(120, 70, 20, 0.07);
+}
+
+/* Aba aberta da tampa (vista de cima, inclinada para trás). */
+.flap {
+  position: absolute;
+  left: -4.5%;
+  right: -4.5%;
+  bottom: 100%;
+  height: 14%;
+  clip-path: polygon(0 0, 100% 0, 95.7% 100%, 4.3% 100%);
+  transform-origin: 50% 100%;
+  transition: transform 0.6s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.6s;
+}
+
+.flap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 236, 200, 0.16), rgba(60, 30, 5, 0.3));
+  box-shadow: inset 0 -3px 4px rgba(60, 30, 5, 0.25);
+}
+
+/* Tampa fechada: dobra sobre a caixa a partir da dobradiça superior. */
+.lid {
+  position: absolute;
+  inset: -1.5%;
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7% 0;
+  transform-origin: 50% 0;
+  transform: rotateX(-92deg);
+  opacity: 0;
+  transition: transform 0.62s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.3s 0.2s;
+  box-shadow:
+    0 0 0 1px rgba(70, 40, 10, 0.35),
+    20px 30px 40px -12px rgba(0, 0, 0, 0.55);
+  z-index: 2;
+}
+
+.lid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 238, 205, 0.18), rgba(60, 30, 5, 0.18));
+  pointer-events: none;
+}
+
+.closed .lid {
+  transform: rotateX(0);
+  opacity: 1;
+  transition: transform 0.62s cubic-bezier(0.55, 0, 0.45, 1), opacity 0.2s;
+}
+
+.closed .flap {
+  transform: rotateX(88deg);
+  opacity: 0;
+}
+
+.checker {
+  width: 78%;
+  height: 6%;
+  background: repeating-conic-gradient(rgba(176, 22, 40, 0.88) 0 25%, transparent 0 50%) 0 0 / calc(var(--s) * 0.04) calc(var(--s) * 0.04);
+  mix-blend-mode: multiply;
+  opacity: 0.85;
+}
+
+.lidBrand {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  color: #a81428;
+  font-size: calc(var(--s) * 0.13);
+  line-height: 0.9;
+  text-align: center;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+  letter-spacing: 0.01em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--s) * 0.02);
+  padding: 0 6%;
+}
+
+.lidStar {
+  font-size: 0.3em;
+}
+
+.bakingNow .lid {
+  animation: oven 1.5s ease-in-out;
+}
+
+@keyframes oven {
+  0%,
+  100% {
+    filter: none;
+  }
+  45% {
+    filter: brightness(1.08) sepia(0.15);
+    box-shadow:
+      0 0 0 1px rgba(70, 40, 10, 0.35),
+      0 0 60px 6px rgba(255, 140, 40, 0.35),
+      20px 30px 40px -12px rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* Anel de soltura ao arrastar ingredientes. */
+.dropRing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px dashed transparent;
+  pointer-events: none;
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+}
+
+.dropVisible {
+  border-color: rgba(255, 255, 255, 0.85);
+}
+
+.dropActive {
+  border-style: solid;
+  border-color: var(--red);
+  background: rgba(196, 18, 47, 0.06);
+  transform: translate(-50%, -50%) scale(1.03);
+}
+
+/* ---------- Mensagens ---------- */
+.pillWrap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  padding: 0 12px 14px;
+  min-height: 46px;
+}
+
+.pill {
+  max-width: 100%;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.78);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 6px 16px -6px rgba(0, 0, 0, 0.5);
+  animation: pillIn 0.25s ease-out;
+  text-align: center;
+}
+
+.warn {
+  background: rgba(156, 13, 36, 0.92);
+}
+
+@keyframes pillIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.placeholderTag {
+  position: absolute;
+  left: 14px;
+  bottom: 18px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.3);
+  padding: 3px 7px;
+  border-radius: 4px;
+  cursor: help;
+}
+
+@media (max-width: 1240px) {
+  .placeholderTag {
+    top: 54px;
+    bottom: auto;
+  }
+}
+
+@media (max-width: 860px) {
+  .ws {
+    border-radius: 0;
+  }
+
+  .top {
+    padding: 10px 10px 0 12px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
+
+  .box {
+    --s: min(80cqw, 80cqh);
+  }
+
+  .pillWrap {
+    padding-bottom: 8px;
+    min-height: 38px;
+  }
+
+  .pill {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .placeholderTag {
+    top: auto;
+    bottom: 10px;
+    left: 8px;
+    font-size: 9px;
+    display: none;
+  }
+}
