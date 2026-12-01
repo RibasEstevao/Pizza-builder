@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { sizeById } from '../../data/sizes';
 import { STORE } from '../../data/store';
 import { useCart } from '../../hooks/useCart';
 import { useBuilder } from '../../store/builderStore';
 import { useUi } from '../../store/uiStore';
 import type { CustomerInfo, OrderRecord, PaymentMethod } from '../../types/order';
+import { cepDigits, CepNotFoundError, lookupCep } from '../../utils/cep';
 import { formatBRL, isValidPhone, maskCep, maskPhone } from '../../utils/format';
 import { buildOrderMessage, buildWhatsAppUrl, generateOrderNumber } from '../../utils/whatsapp';
 import { CloseButton, Dialog } from '../common/Dialog';
@@ -24,16 +25,23 @@ const emptyCustomer = (): CustomerInfo => ({
   phone: '',
   mode: 'entrega',
   notes: '',
-  address: { cep: '', street: '', number: '', complement: '', district: '', city: '' },
+  address: { cep: '', street: '', number: '', complement: '', district: '', city: '', state: '' },
 });
 
-type Errors = Partial<Record<'name' | 'phone' | 'street' | 'number' | 'district' | 'city', string>>;
+type Errors = Partial<Record<'name' | 'phone' | 'cep' | 'street' | 'number' | 'district' | 'city', string>>;
 
-function validate(c: CustomerInfo): Errors {
+/** Situação da busca do CEP. "manual" = cliente preenche tudo à mão. */
+type CepStatus = 'idle' | 'loading' | 'found' | 'notfound' | 'error' | 'manual';
+
+function validate(c: CustomerInfo, cepStatus: CepStatus): Errors {
   const e: Errors = {};
   if (c.name.trim().length < 2) e.name = 'Informe seu nome.';
   if (!isValidPhone(c.phone)) e.phone = 'Informe um telefone com DDD.';
   if (c.mode === 'entrega') {
+    if (cepStatus === 'idle' || cepStatus === 'loading') {
+      e.cep = cepDigits(c.address.cep).length === 8 ? 'Aguarde a busca do CEP.' : 'Informe o CEP de entrega.';
+      return e;
+    }
     if (!c.address.street.trim()) e.street = 'Informe a rua.';
     if (!c.address.number.trim()) e.number = 'Nº obrigatório.';
     if (!c.address.district.trim()) e.district = 'Informe o bairro.';
@@ -53,12 +61,64 @@ export default function Checkout() {
   const { ready, total } = useCart();
   const lastOrder = useBuilder((st) => st.lastOrder);
   const [step, setStep] = useState<Step>('dados');
-  const [customer, setCustomer] = useState<CustomerInfo>(() => (lastOrder ? { ...lastOrder.customer, notes: '' } : emptyCustomer()));
+  const [customer, setCustomer] = useState<CustomerInfo>(() =>
+    lastOrder ? { ...lastOrder.customer, address: { ...emptyCustomer().address, ...lastOrder.customer.address }, notes: '' } : emptyCustomer(),
+  );
+  // Endereço de um pedido anterior já vem "encontrado"; senão começa pedindo o CEP.
+  const [cepStatus, setCepStatus] = useState<CepStatus>(() => (lastOrder?.customer.address.street && lastOrder.customer.address.city ? 'found' : 'idle'));
+  /** Campos que vieram da busca (ficam resumidos num cartão em vez de inputs). */
+  const [autoFields, setAutoFields] = useState<{ street: boolean; district: boolean }>(() => ({
+    street: !!lastOrder?.customer.address.street,
+    district: !!lastOrder?.customer.address.district,
+  }));
+  const lastLookup = useRef('');
   const [touched, setTouched] = useState(false);
   const [payment, setPayment] = useState<PaymentMethod>('pix');
   const [order, setOrder] = useState<{ record: OrderRecord; message: string; url: string } | null>(null);
   const [copied, setCopied] = useState(false);
-  const errors = useMemo(() => validate(customer), [customer]);
+  const errors = useMemo(() => validate(customer, cepStatus), [customer, cepStatus]);
+
+  // Busca automática assim que o CEP tem 8 dígitos.
+  const cep = cepDigits(customer.address.cep);
+  const manual = cepStatus === 'manual';
+  useEffect(() => {
+    if (manual || cep.length !== 8 || cep === lastLookup.current) return;
+    lastLookup.current = cep;
+    const ctrl = new AbortController();
+    setCepStatus('loading');
+    lookupCep(cep, ctrl.signal)
+      .then((a) => {
+        setCustomer((c) => ({
+          ...c,
+          address: { ...c.address, street: a.street, district: a.district, city: a.city, state: a.state },
+        }));
+        setAutoFields({ street: !!a.street, district: !!a.district });
+        setCepStatus('found');
+        // Leva o cliente direto ao que falta: rua (CEP geral) ou número.
+        window.setTimeout(() => document.getElementById(a.street ? 'c-number' : 'c-street')?.focus(), 30);
+      })
+      .catch((err) => {
+        if (ctrl.signal.aborted) return;
+        setAutoFields({ street: false, district: false });
+        setCepStatus(err instanceof CepNotFoundError ? 'notfound' : 'error');
+      });
+    return () => ctrl.abort();
+  }, [cep, manual]);
+
+  const onCepChange = (value: string) => {
+    const masked = maskCep(value);
+    setAddr('cep', masked);
+    if (cepDigits(masked).length < 8 && cepStatus !== 'manual') {
+      lastLookup.current = '';
+      setCepStatus('idle');
+    }
+  };
+
+  const fillManually = () => {
+    setAutoFields({ street: false, district: false });
+    setCepStatus('manual');
+    window.setTimeout(() => document.getElementById('c-street')?.focus(), 30);
+  };
   const close = () => openPanel('none');
 
   const set = <K extends keyof CustomerInfo>(k: K, v: CustomerInfo[K]) => setCustomer((c) => ({ ...c, [k]: v }));
@@ -149,30 +209,90 @@ export default function Checkout() {
 
               {customer.mode === 'entrega' && (
                 <div className={s.address}>
-                  <div className={s.grid3}>
-                    <Field label="CEP (opcional)" id="c-cep">
-                      <input id="c-cep" inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" value={customer.address.cep} onChange={(e) => setAddr('cep', maskCep(e.target.value))} />
+                  <div className={s.cepRow}>
+                    <Field label={cepStatus === 'manual' ? 'CEP (opcional)' : 'CEP'} error={fieldErr('cep')} id="c-cep">
+                      <input
+                        id="c-cep"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        placeholder="00000-000"
+                        value={customer.address.cep}
+                        onChange={(e) => onCepChange(e.target.value)}
+                        aria-invalid={!!fieldErr('cep')}
+                        aria-describedby="c-cep-err c-cep-status"
+                      />
                     </Field>
-                    <Field label="Rua" error={fieldErr('street')} id="c-street" wide>
-                      <input id="c-street" autoComplete="address-line1" value={customer.address.street} onChange={(e) => setAddr('street', e.target.value)} aria-invalid={!!fieldErr('street')} aria-describedby="c-street-err" />
-                    </Field>
+                    <p id="c-cep-status" className={s.cepStatus} aria-live="polite">
+                      {cepStatus === 'idle' && (
+                        <>
+                          Digite o CEP e preenchemos rua, bairro e cidade.{' '}
+                          <button type="button" className={s.linkBtn} onClick={fillManually}>
+                            Não sei meu CEP
+                          </button>
+                        </>
+                      )}
+                      {cepStatus === 'loading' && (
+                        <span className={s.loading}>
+                          <span className={s.spinner} aria-hidden="true" /> Buscando endereço…
+                        </span>
+                      )}
+                      {cepStatus === 'notfound' && <span className={s.warnText}>CEP não encontrado. Confira o número ou preencha o endereço abaixo.</span>}
+                      {cepStatus === 'error' && <span className={s.warnText}>Não conseguimos buscar o CEP agora. Preencha o endereço abaixo.</span>}
+                    </p>
                   </div>
-                  <div className={s.grid3}>
-                    <Field label="Número" error={fieldErr('number')} id="c-number">
-                      <input id="c-number" inputMode="numeric" value={customer.address.number} onChange={(e) => setAddr('number', e.target.value)} aria-invalid={!!fieldErr('number')} aria-describedby="c-number-err" />
-                    </Field>
-                    <Field label="Complemento" id="c-comp" wide>
-                      <input id="c-comp" autoComplete="address-line2" placeholder="Apto, bloco, referência" value={customer.address.complement} onChange={(e) => setAddr('complement', e.target.value)} />
-                    </Field>
-                  </div>
-                  <div className={s.grid2}>
-                    <Field label="Bairro" error={fieldErr('district')} id="c-district">
-                      <input id="c-district" value={customer.address.district} onChange={(e) => setAddr('district', e.target.value)} aria-invalid={!!fieldErr('district')} aria-describedby="c-district-err" />
-                    </Field>
-                    <Field label="Cidade" error={fieldErr('city')} id="c-city">
-                      <input id="c-city" autoComplete="address-level2" value={customer.address.city} onChange={(e) => setAddr('city', e.target.value)} aria-invalid={!!fieldErr('city')} aria-describedby="c-city-err" />
-                    </Field>
-                  </div>
+
+                  {cepStatus === 'found' && (
+                    <div className={s.addrCard}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                        <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" />
+                        <circle cx="12" cy="9.5" r="2.5" />
+                      </svg>
+                      <span>
+                        <strong>{[autoFields.street && customer.address.street, autoFields.district && customer.address.district].filter(Boolean).join(' · ') || 'Endereço encontrado'}</strong>
+                        <small>{[customer.address.city, customer.address.state].filter(Boolean).join('/')}</small>
+                      </span>
+                      <button type="button" className={s.linkBtn} onClick={fillManually}>
+                        Alterar
+                      </button>
+                    </div>
+                  )}
+
+                  {cepStatus !== 'idle' && cepStatus !== 'loading' && (
+                    <>
+                      {!autoFields.street && (
+                        <Field label="Rua" error={fieldErr('street')} id="c-street">
+                          <input id="c-street" autoComplete="address-line1" value={customer.address.street} onChange={(e) => setAddr('street', e.target.value)} aria-invalid={!!fieldErr('street')} aria-describedby="c-street-err" />
+                        </Field>
+                      )}
+                      <div className={s.grid3}>
+                        <Field label="Número" error={fieldErr('number')} id="c-number">
+                          <input id="c-number" inputMode="numeric" value={customer.address.number} onChange={(e) => setAddr('number', e.target.value)} aria-invalid={!!fieldErr('number')} aria-describedby="c-number-err" />
+                        </Field>
+                        <Field label="Complemento (opcional)" id="c-comp" wide>
+                          <input id="c-comp" autoComplete="address-line2" placeholder="Apto, bloco, referência" value={customer.address.complement} onChange={(e) => setAddr('complement', e.target.value)} />
+                        </Field>
+                      </div>
+                      {(!autoFields.district || cepStatus !== 'found') && (
+                        <div>
+                          {!autoFields.district && (
+                            <Field label="Bairro" error={fieldErr('district')} id="c-district">
+                              <input id="c-district" value={customer.address.district} onChange={(e) => setAddr('district', e.target.value)} aria-invalid={!!fieldErr('district')} aria-describedby="c-district-err" />
+                            </Field>
+                          )}
+                        </div>
+                      )}
+                      {cepStatus !== 'found' && (
+                        <div className={s.grid3r}>
+                          <Field label="Cidade" error={fieldErr('city')} id="c-city">
+                            <input id="c-city" autoComplete="address-level2" value={customer.address.city} onChange={(e) => setAddr('city', e.target.value)} aria-invalid={!!fieldErr('city')} aria-describedby="c-city-err" />
+                          </Field>
+                          <Field label="UF" id="c-uf">
+                            <input id="c-uf" autoComplete="address-level1" maxLength={2} value={customer.address.state} onChange={(e) => setAddr('state', e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} />
+                          </Field>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               )}
 

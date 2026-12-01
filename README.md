@@ -45,6 +45,12 @@ src/
   utils/         pricing.ts, whatsapp.ts, format.ts
 ```
 
+## Endereço por CEP
+
+No checkout, o cliente digita o CEP e o endereço é buscado no ViaCEP (com a BrasilAPI de reserva).
+Só os campos que faltam ficam abertos (número e complemento; rua e bairro quando o CEP é geral).
+Sem CEP, "Não sei meu CEP" abre o formulário completo. Código em `src/utils/cep.ts`.
+
 ## Protótipo
 
 Nenhum pagamento real é processado. Pix e cartão são simulações claramente identificadas e não

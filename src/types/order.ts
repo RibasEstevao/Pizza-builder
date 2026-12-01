@@ -8,6 +8,8 @@ export interface Address {
   complement: string;
   district: string;
   city: string;
+  /** UF, ex.: SC */
+  state: string;
 }
 
 export interface CustomerInfo {

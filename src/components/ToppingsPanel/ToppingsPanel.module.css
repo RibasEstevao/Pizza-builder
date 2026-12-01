@@ -90,6 +90,41 @@
   opacity: 0.6;
 }
 
+.cardWrap {
+  position: relative;
+}
+
+/* Botão "−": tira uma porção sem sair do painel. Fica sobre o card, sem disparar o arrastar. */
+.minus {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink-2);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  animation: minusIn 0.18s ease-out;
+}
+
+.minus:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+@keyframes minusIn {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
 .grip {
   position: absolute;
   top: 8px;

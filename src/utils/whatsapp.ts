@@ -34,7 +34,8 @@ export function buildOrderMessage({ orderNumber, customer, pizzas, payment }: Or
     const street = [a.street.trim(), a.number.trim()].filter(Boolean).join(', ');
     const extra = a.complement.trim() ? ` — ${a.complement.trim()}` : '';
     lines.push(`*Endereço:* ${street}${extra}`);
-    lines.push(`${[a.district.trim(), a.city.trim()].filter(Boolean).join(' — ')}${a.cep.trim() ? ` · CEP ${a.cep.trim()}` : ''}`);
+    const city = [a.city.trim(), a.state?.trim()].filter(Boolean).join('/');
+    lines.push(`${[a.district.trim(), city].filter(Boolean).join(' — ')}${a.cep.trim() ? ` · CEP ${a.cep.trim()}` : ''}`);
   }
   lines.push('');
 

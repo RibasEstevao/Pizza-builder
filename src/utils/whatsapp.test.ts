@@ -9,13 +9,13 @@ const pizza: PizzaConfig = {
 };
 const customer: CustomerInfo = {
   name: 'Ana Souza', phone: '(47) 99999-0000', mode: 'entrega', notes: 'Sem cebola & bem assada',
-  address: { cep: '89000-000', street: 'Rua das Flores', number: '120', complement: 'Ap 3', district: 'Centro', city: 'Blumenau' },
+  address: { cep: '89000-000', street: 'Rua das Flores', number: '120', complement: 'Ap 3', district: 'Centro', city: 'Blumenau', state: 'SC' },
 };
 
 describe('mensagem do WhatsApp', () => {
   it('contém todos os dados do pedido', () => {
     const msg = buildOrderMessage({ orderNumber: 'FC-0112-1234', customer, pizzas: [pizza], payment: 'pix' });
-    for (const part of ['Ana Souza', '(47) 99999-0000', 'FC-0112-1234', 'Entrega', 'Rua das Flores, 120', 'Centro', 'Média', 'Fina', 'catupiry', 'Tomate tradicional', 'Pepperoni ×2', 'Mussarela ×1', 'R$ 44,00', 'Pix', 'simulado', 'Sem cebola']) {
+    for (const part of ['Ana Souza', '(47) 99999-0000', 'FC-0112-1234', 'Entrega', 'Rua das Flores, 120', 'Centro — Blumenau/SC', 'Média', 'Fina', 'catupiry', 'Tomate tradicional', 'Pepperoni ×2', 'Mussarela ×1', 'R$ 44,00', 'Pix', 'simulado', 'Sem cebola']) {
       expect(msg).toContain(part);
     }
   });

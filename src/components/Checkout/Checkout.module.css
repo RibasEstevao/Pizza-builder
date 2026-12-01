@@ -112,6 +112,91 @@
   gap: 12px;
 }
 
+.cepRow {
+  display: grid;
+  grid-template-columns: minmax(0, 170px) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.cepStatus {
+  margin: 26px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.linkBtn {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  border-top-color: var(--red);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.warnText {
+  color: #8a5a00;
+}
+
+.addrCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #bfe3cc;
+  background: #eefaf2;
+  border-radius: 10px;
+  color: var(--green);
+}
+
+.addrCard span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+
+.addrCard strong {
+  font-size: 14px;
+}
+
+.addrCard small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.grid3r {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 90px;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -407,6 +492,14 @@
   .grid3,
   .choices {
     grid-template-columns: 1fr;
+  }
+
+  .cepRow {
+    grid-template-columns: 1fr;
+  }
+
+  .cepStatus {
+    margin-top: -4px;
   }
 
   .foot {

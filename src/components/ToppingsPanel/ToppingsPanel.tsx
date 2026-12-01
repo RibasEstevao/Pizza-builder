@@ -2,8 +2,10 @@ import { memo, useMemo, useState } from 'react';
 import { INGREDIENT_CATEGORIES, INGREDIENTS } from '../../data/ingredients';
 import { getIngredientThumb } from '../../engine/pizzaComposer';
 import { useIngredientDrag } from '../../hooks/useIngredientDrag';
-import { selectActivePizza, useBuilder } from '../../store/builderStore';
+import { selectActivePizza } from '../../store/builderStore';
 import { useUi } from '../../store/uiStore';
+import { guardEdit } from '../../store/actions';
+import { useBuilder } from '../../store/builderStore';
 import type { Ingredient, IngredientCategory } from '../../types/ingredient';
 import { formatBRL } from '../../utils/format';
 import { toppingUnitPrice } from '../../utils/pricing';
@@ -57,32 +59,55 @@ const ToppingCard = memo(function ToppingCard({ ing, count, price }: { ing: Ingr
   const setHint = useUi((u) => u.setHint);
   const dragging = useUi((u) => u.dragging === ing.id);
   const full = count >= ing.maxPortions;
+  const removeOne = () =>
+    guardEdit(() => {
+      useBuilder.getState().removePortion(ing.id);
+      useUi.getState().showToast(count > 1 ? `Uma porção de ${ing.shortName} a menos.` : `${ing.name} saiu da pizza.`);
+    });
   return (
-    <button
-      type="button"
-      className={`${s.card} ${count > 0 ? s.active : ''} ${dragging ? s.dragging : ''}`}
-      onPointerDown={onPointerDown}
-      onClick={onClick}
-      onContextMenu={(e) => e.preventDefault()}
-      onMouseEnter={() => setHint(`Arraste ${ing.shortName} até a pizza — ou clique para espalhar.`)}
-      onMouseLeave={() => setHint(null)}
-      aria-label={`Adicionar ${ing.name}, ${formatBRL(price)} a porção${count ? `, ${count} na pizza` : ''}`}
-      aria-disabled={full}
-    >
-      <span className={s.grip} aria-hidden="true">
-        <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
-          <circle cx="2" cy="2" r="1.1" />
-          <circle cx="6" cy="2" r="1.1" />
-          <circle cx="2" cy="6" r="1.1" />
-          <circle cx="6" cy="6" r="1.1" />
-          <circle cx="2" cy="10" r="1.1" />
-          <circle cx="6" cy="10" r="1.1" />
-        </svg>
-      </span>
-      {count > 0 && <span className={s.badge}>×{count}</span>}
-      <img className={s.thumb} src={thumb} alt="" width={44} height={44} draggable={false} />
-      <span className={s.name}>{ing.name}</span>
-      <span className={s.price}>+ {formatBRL(price)}</span>
-    </button>
+    <div className={s.cardWrap}>
+      <button
+        type="button"
+        className={`${s.card} ${count > 0 ? s.active : ''} ${dragging ? s.dragging : ''}`}
+        onPointerDown={onPointerDown}
+        onClick={onClick}
+        onContextMenu={(e) => e.preventDefault()}
+        onMouseEnter={() => setHint(`Arraste ${ing.shortName} até a pizza — ou clique para espalhar.`)}
+        onMouseLeave={() => setHint(null)}
+        aria-label={`Adicionar ${ing.name}, ${formatBRL(price)} a porção${count ? `, ${count} na pizza` : ''}`}
+        aria-disabled={full}
+      >
+        {count === 0 && (
+          <span className={s.grip} aria-hidden="true">
+            <svg width="8" height="12" viewBox="0 0 8 12" fill="currentColor">
+              <circle cx="2" cy="2" r="1.1" />
+              <circle cx="6" cy="2" r="1.1" />
+              <circle cx="2" cy="6" r="1.1" />
+              <circle cx="6" cy="6" r="1.1" />
+              <circle cx="2" cy="10" r="1.1" />
+              <circle cx="6" cy="10" r="1.1" />
+            </svg>
+          </span>
+        )}
+        {count > 0 && <span className={s.badge} aria-hidden="true">×{count}</span>}
+        <img className={s.thumb} src={thumb} alt="" width={44} height={44} draggable={false} />
+        <span className={s.name}>{ing.name}</span>
+        <span className={s.price}>+ {formatBRL(price)}</span>
+      </button>
+      {count > 0 && (
+        <button
+          type="button"
+          className={s.minus}
+          onClick={removeOne}
+          onPointerDown={(e) => e.stopPropagation()}
+          aria-label={`Tirar uma porção de ${ing.name} (${count} na pizza)`}
+          title="Tirar uma porção"
+        >
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" aria-hidden="true">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+      )}
+    </div>
   );
 });
